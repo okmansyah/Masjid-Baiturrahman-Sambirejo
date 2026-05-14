@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Running Text Masjid</title>
+    <style>
+        :root {
+            --primary: #38a169; /* Hijau Islami yang sedikit lebih cerah untuk dark mode */
+            --secondary: #48bb78; /* Hijau sekunder */
+            --bg: #1a202c; /* Latar belakang gelap */
+            --text: #e2e8f0; /* Warna teks terang */
+            --card-bg: #2d3748; /* Latar belakang kartu yang lebih gelap */
+            --border: #4a5568; /* Warna border yang lebih gelap */
+            --input-bg: #4a5568; /* Latar belakang input */
+            --input-border: #6b7280; /* Border input */
+            --focus-shadow: rgba(72, 187, 120, 0.3); /* Bayangan fokus hijau */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: var(--primary); /* Tetap hijau primer */
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: -2rem auto 2rem auto;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.12); /* Bayangan lebih gelap */
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 0.75rem;
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title.jumat {
+            color: #a78bfa; /* Ungu yang lebih terang untuk dark mode */
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem; /* Gunakan warna teks dari variabel */
+            color: var(--text);
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--input-border); /* Gunakan border input dari variabel */
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background-color: var(--input-bg); /* Gunakan background input dari variabel */
+            color: var(--text); /* Warna teks untuk input */
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background-color: var(--card-bg); /* Sedikit lebih terang saat fokus */
+            box-shadow: 0 0 0 3px var(--focus-shadow); /* Bayangan fokus */
+        }
+
+        /* Gaya untuk tombol simpan individual */
+        .form-group-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.75rem; /* Jarak antara input dan tombol */
+        }
+
+        .btn-save {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Bayangan tombol */
+            flex-shrink: 0; /* Mencegah tombol menyusut */
+        }
+
+        .btn-save:hover {
+            background-color: #2f855a; /* Hijau lebih gelap saat hover */
+        }
+
+        .btn-save:active {
+            transform: translateY(1px);
+        }
+
+        .alert {
+            /* Pastikan alert terlihat di dark mode */
+            color: var(--text);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+
+            display: none;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            word-break: break-word; /* Agar pesan panjang tidak merusak layout */
+        }
+
+        .alert.success {
+            background-color: #2f594a; /* Hijau gelap untuk sukses */
+            color: #9ae6b4; /* Teks hijau terang */
+            border: 1px solid #48bb78; /* Border hijau */
+            display: block;
+        }
+
+        .alert.error {
+            background-color: #632b2b; /* Merah gelap untuk error */
+            color: #feb2b2; /* Teks merah terang */
+            border: 1px solid #f56565; /* Border merah */
+            display: block;
+        }
+        
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Panel Admin Running Text</h1>
+        <p>Sistem Pembaruan Data Display Masjid</p>
+    </div>
+
+    <div class="container">
+        <div id="statusMessage" class="alert"></div>
+
+        <!-- Menghapus tag <form> karena setiap input akan memiliki tombol simpan sendiri -->
+            <!-- Bagian Info Umum -->
+            <div class="card">
+                <h2 class="card-title">📝 Informasi Umum (Harian)</h2>
+                
+                <div class="form-group">
+                    <label for="info1">INFO 1 (Hadits/Pesan 1)</label>
+                    <textarea id="info1" name="INFO_1" placeholder="Contoh: Sahabat Abu Martsad..." rows="3"></textarea>
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info1" data-field-name="INFO_1">Simpan INFO 1</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="info2">INFO 2 (Hadits/Pesan 2)</label>
+                    <textarea id="info2" name="INFO_2" placeholder="Contoh: Sahabat Abu Qatadah..." rows="3"></textarea>
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info2" data-field-name="INFO_2">Simpan INFO 2</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="info3">INFO 3 (Hadits/Pesan 3)</label>
+                    <textarea id="info3" name="INFO_3" placeholder="Contoh: Sahabat Abu Hurairah..." rows="3"></textarea>
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info3" data-field-name="INFO_3">Simpan INFO 3</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="info4">INFO 4 (Teks Pendek)</label>
+                    <input type="text" id="info4" name="INFO_4" placeholder="Contoh: 4">
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info4" data-field-name="INFO_4">Simpan INFO 4</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="info5">INFO 5 (Teks Pendek)</label>
+                    <input type="text" id="info5" name="INFO_5" placeholder="Contoh: 5">
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info5" data-field-name="INFO_5">Simpan INFO 5</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian Info Jumat -->
+            <div class="card">
+                <h2 class="card-title jumat">🕌 Informasi Khusus Jumat</h2>
+                <div class="form-group">
+                    <label for="info_jmt_1">INFO JMT 1</label>
+                    <input type="text" id="info_jmt_1" name="INFO_JMT_1" placeholder="Contoh: AA">
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info_jmt_1" data-field-name="INFO_JMT_1">Simpan INFO JMT 1</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="info_jmt_2">INFO JMT 2</label>
+                    <input type="text" id="info_jmt_2" name="INFO_JMT_2" placeholder="Contoh: BB">
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info_jmt_2" data-field-name="INFO_JMT_2">Simpan INFO JMT 2</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="info_jmt_3">INFO JMT 3</label>
+                    <input type="text" id="info_jmt_3" name="INFO_JMT_3" placeholder="Contoh: CC">
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info_jmt_3" data-field-name="INFO_JMT_3">Simpan INFO JMT 3</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="info_jmt_4">INFO JMT 4</label>
+                    <input type="text" id="info_jmt_4" name="INFO_JMT_4" placeholder="Contoh: DD">
+                    <div class="form-group-controls">
+                        <button type="button" class="btn-save" data-field-id="info_jmt_4" data-field-name="INFO_JMT_4">Simpan INFO JMT 4</button>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <script>
+        // Ganti dengan URL Web App Anda yang paling baru (jika berubah saat New Deployment)
+        const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwhppfk6bIForeGYbq0Qm7diPHiVkwxGgz_bzjgB4epSpM2HXc4udumKPinOfIdHQF72Q/exec";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusDiv = document.getElementById('statusMessage');
+
+            // --- FUNGSI BARU: MEMUAT DATA SAAT HALAMAN DIBUKA ---
+            async function loadInitialData() {
+                statusDiv.textContent = 'Memuat data terakhir dari database...';
+                statusDiv.className = 'alert';
+                statusDiv.style.display = 'block';
+
+                try {
+                    // Mengambil data JSON dari Apps Script (menggunakan doGet)
+                    const response = await fetch(URL_APPS_SCRIPT);
+                    const data = await response.json();
+
+                    // Memasukkan data dari JSON ke masing-masing kolom input
+                    document.getElementById('info1').value = data.info1 || '';
+                    document.getElementById('info2').value = data.info2 || '';
+                    document.getElementById('info3').value = data.info3 || '';
+                    document.getElementById('info4').value = data.info4 || '';
+                    document.getElementById('info5').value = data.info5 || '';
+                    
+                    // Info Jumat (Di Apps Script urutannya info6 sampai info9)
+                    document.getElementById('info_jmt_1').value = data.info6 || '';
+                    document.getElementById('info_jmt_2').value = data.info7 || '';
+                    document.getElementById('info_jmt_3').value = data.info8 || '';
+                    document.getElementById('info_jmt_4').value = data.info9 || '';
+
+                    statusDiv.textContent = 'Data berhasil dimuat!';
+                    statusDiv.className = 'alert success';
+                    
+                    // Sembunyikan notifikasi setelah 3 detik
+                    setTimeout(() => { 
+                        statusDiv.style.display = 'none'; 
+                        statusDiv.className = 'alert';
+                    }, 3000);
+
+                } catch (error) {
+                    statusDiv.textContent = 'Gagal memuat data. Periksa koneksi internet Anda.';
+                    statusDiv.className = 'alert error';
+                    console.error('Error fetching data:', error);
+                }
+            }
+
+            // Jalankan fungsi load data
+            loadInitialData();
+
+
+            // --- FUNGSI SIMPAN PER-TOMBOL (Kode Anda Sebelumnya) ---
+            document.querySelectorAll('.btn-save').forEach(button => {
+                button.addEventListener('click', async function() {
+                    const fieldId = this.dataset.fieldId;
+                    const fieldName = this.dataset.fieldName;
+                    const fieldValue = document.getElementById(fieldId).value;
+                    
+                    const originalButtonText = this.textContent;
+
+                    // Visual feedback loading
+                    this.classList.add('loading');
+                    this.textContent = 'Menyimpan...';
+                    statusDiv.style.display = 'block'; // Tampilkan alert
+                    statusDiv.className = 'alert'; 
+                    statusDiv.textContent = 'Memproses...'; // Pesan awal
+
+                    const data = { [fieldName]: fieldValue }; 
+
+                    // Mengirim data ke Google Apps Script
+                    try {
+                        const response = await fetch(URL_APPS_SCRIPT, {
+                            method: 'POST',
+                            mode: 'no-cors', // Penting untuk menghindari masalah CORS
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(data)
+                        });
+                        // Karena mode: 'no-cors', kita tidak bisa memeriksa response.ok atau membaca body.
+                        // Kita asumsikan berhasil jika tidak ada error jaringan.
+                        statusDiv.textContent = `Data untuk "${fieldName}" berhasil disimpan!`;
+                        statusDiv.className = 'alert success';
+
+                    } catch (error) {
+                        statusDiv.textContent = `Gagal menyimpan data untuk "${fieldName}". Periksa koneksi internet.`;
+                        statusDiv.className = 'alert error';
+                        console.error('Error:', error);
+                    } finally {
+                        this.classList.remove('loading');
+                        this.textContent = originalButtonText;
+                        setTimeout(() => { 
+                            statusDiv.style.display = 'none'; 
+                        }, 5000);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
